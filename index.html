@@ -64,13 +64,14 @@
       font-weight: 500;
       border-right: 1px solid #e5e7eb;
     }
-    input.plain {
+    input.plain, select.plain {
       width: 100%;
       padding: 10px 12px;
       margin-top: 6px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
       font-size: 0.95rem;
+      background: #fff;
     }
     .btn-row {
       display: flex;
@@ -249,6 +250,12 @@
         <input type="number" id="gaji" value="2500000" oninput="hitungLembur()">
       </div>
 
+      <label for="jenis">Jenis hari</label>
+      <select class="plain" id="jenis" onchange="hitungLembur()">
+        <option value="kerja">Hari Kerja Biasa</option>
+        <option value="libur5">Hari Libur / Akhir Pekan (5 Hari Kerja)</option>
+      </select>
+
       <label for="jam">Jumlah jam lembur per hari</label>
       <div class="input-group">
         <input type="number" id="jam" step="0.5" min="0" value="1" oninput="hitungLembur()">
@@ -332,12 +339,25 @@
     function hitungLembur() {
       const gaji = parseFloat(document.getElementById('gaji').value) || 0;
       const jam = parseFloat(document.getElementById('jam').value) || 0;
+      const jenis = document.getElementById('jenis').value;
 
-      // Rumus resmi PP No. 35 Tahun 2021 (hari kerja biasa)
+      // Rumus resmi PP No. 35 Tahun 2021
       const upahPerJam = Math.round(gaji / 173);
-      const pengali = jam <= 0 ? 0 : (jam <= 1 ? jam * 1.5 : 1.5 + (jam - 1) * 2);
-      const total = Math.ceil(pengali * upahPerJam);
+      let pengali = 0;
 
+      if (jam > 0) {
+        if (jenis === 'kerja') {
+          // Hari kerja biasa: jam ke-1 = 1.5x, jam ke-2 dst = 2x
+          pengali = jam <= 1 ? jam * 1.5 : 1.5 + (jam - 1) * 2;
+        } else {
+          // Hari libur (skema 5 hari kerja): jam 1-8 = 2x, jam 9 = 3x, jam 10-12 = 4x
+          if (jam <= 8) pengali = jam * 2;
+          else if (jam <= 9) pengali = 16 + (jam - 8) * 3;
+          else pengali = 19 + (jam - 9) * 4;
+        }
+      }
+
+      const total = Math.ceil(pengali * upahPerJam);
       lastNominal = total;
 
       document.getElementById('res-gaji').innerText = formatRp(gaji);
@@ -348,6 +368,7 @@
 
     function resetForm() {
       document.getElementById('jam').value = '';
+      document.getElementById('jenis').value = 'kerja';
       hitungLembur();
       document.getElementById('app-status').innerText = '';
     }
@@ -396,6 +417,8 @@
     async function simpanLembur() {
       const tanggal = document.getElementById('tanggal').value;
       const jam = parseFloat(document.getElementById('jam').value);
+      const jenis = document.getElementById('jenis').value;
+      const labelJenis = jenis === 'libur5' ? 'Hari Libur' : 'Hari Kerja';
       const status = document.getElementById('app-status');
       const btn = document.getElementById('btn-simpan');
 
@@ -414,7 +437,7 @@
         tanggal,
         jam,
         nominal: lastNominal,
-        keterangan: `Gaji ${formatRp(document.getElementById('gaji').value)}`
+        keterangan: `${labelJenis} • Gaji ${formatRp(document.getElementById('gaji').value)}`
       }]);
 
       btn.disabled = false;
@@ -425,7 +448,7 @@
       }
 
       status.classList.add('success');
-      status.innerText = `Tersimpan: ${jam} jam (${formatRp(lastNominal)})`;
+      status.innerText = `Tersimpan: ${labelJenis} ${jam} jam (${formatRp(lastNominal)})`;
       muatRiwayat();
     }
 
