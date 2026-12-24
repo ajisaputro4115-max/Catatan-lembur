@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catatan Lembur</title>
+  <title>Kalkulator & Catatan Lembur</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body {
       margin: 0;
       padding: 16px;
-      background: #f4f6f8;
+      background: #f5f6f8;
       color: #1f2937;
       display: flex;
       justify-content: center;
@@ -20,73 +20,204 @@
       max-width: 440px;
       background: #ffffff;
       padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
     }
-    h2, h3 { margin: 0 0 12px; }
-    label { display: block; margin-top: 10px; font-size: 0.9rem; font-weight: 600; }
-    input, button {
+    h2 { margin: 0 0 14px; font-size: 1.2rem; }
+    h3 { margin: 20px 0 10px; font-size: 1rem; }
+    label { display: block; margin-top: 12px; font-size: 0.9rem; font-weight: 600; color: #374151; }
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .input-group input {
+      border: none;
+      margin: 0;
+      flex: 1;
+      padding: 11px 12px;
+      font-size: 1rem;
+      outline: none;
+      min-width: 0;
+    }
+    .input-suffix {
+      background: #f3f4f6;
+      color: #4b5563;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-left: 1px solid #e5e7eb;
+    }
+    .input-prefix {
+      background: #f3f4f6;
+      color: #4b5563;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-right: 1px solid #e5e7eb;
+    }
+    input.plain {
       width: 100%;
       padding: 10px 12px;
       margin-top: 6px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
-      font-size: 1rem;
+      font-size: 0.95rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
     }
     button {
-      margin-top: 14px;
-      background: #0b7a3e;
-      color: #fff;
-      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      border: none;
     }
-    button:hover { background: #096332; }
-    button.secondary { background: #e5e7eb; color: #374151; margin-top: 8px; }
-    button.danger {
+    .btn-reset {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      min-width: 90px;
+    }
+    .btn-hitung {
+      background: #221d26;
+      color: #ffffff;
+      flex: 1;
+    }
+    .btn-simpan {
+      width: 100%;
+      margin-top: 12px;
+      background: #0b7a3e;
+      color: #ffffff;
+    }
+    .btn-simpan:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-logout {
+      background: #f3f4f6;
+      color: #374151;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .btn-danger {
       background: #fee2e2;
       color: #b91c1c;
-      width: auto;
-      padding: 4px 10px;
-      margin: 0;
+      padding: 5px 10px;
       font-size: 0.8rem;
     }
-    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .header-row button { width: auto; padding: 6px 12px; margin: 0; font-size: 0.85rem; }
-    #preview {
-      margin-top: 10px;
-      padding: 10px;
-      background: #ecfdf5;
-      color: #065f46;
-      border-radius: 8px;
-      font-weight: 700;
-      text-align: center;
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
     }
+    .header-row h2 { margin: 0; }
+
+    /* Box Hasil Hitung ala Talenta */
+    .result-box {
+      margin-top: 20px;
+      background: #f3f6fa;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .result-box .title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+    .result-row {
+      display: grid;
+      grid-template-columns: 120px 16px 1fr;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: #4b5563;
+    }
+    .result-row:last-child { margin-bottom: 0; }
+    .result-row .val {
+      text-align: right;
+      font-weight: 500;
+      color: #1f2937;
+    }
+
+    /* Box Total Upah Lembur Diterima */
+    .total-card {
+      margin-top: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .total-card-top {
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .total-card-top strong {
+      display: block;
+      font-size: 1rem;
+      color: #111827;
+    }
+    .total-card-top small {
+      color: #6b7280;
+      font-size: 0.82rem;
+    }
+    .total-card-bottom {
+      background: #edf8ee;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+    .total-amount {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .btn-copy {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      font-size: 1.1rem;
+      color: #2563eb;
+      cursor: pointer;
+    }
+
+    /* Rekap Bulanan */
     .summary {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin: 18px 0;
+      margin-top: 16px;
     }
     .summary-box {
       background: #f9fafb;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
-      padding: 12px;
+      padding: 10px;
       text-align: center;
     }
-    .summary-box span { display: block; font-size: 0.8rem; color: #6b7280; }
-    .summary-box strong { font-size: 1.05rem; color: #111827; }
+    .summary-box span { display: block; font-size: 0.78rem; color: #6b7280; }
+    .summary-box strong { font-size: 1rem; color: #111827; }
     .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid #f3f4f6;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-    .list-info small { color: #6b7280; display: block; }
-    .status { margin-top: 10px; font-size: 0.9rem; text-align: center; }
+    .list-item small { color: #6b7280; display: block; }
+    .status { margin-top: 10px; font-size: 0.88rem; text-align: center; }
     .error { color: #b91c1c; }
     .success { color: #065f46; }
     .hidden { display: none; }
@@ -94,37 +225,80 @@
 </head>
 <body>
   <div class="container">
-    <!-- SECTION LOGIN -->
+    <!-- LOGIN -->
     <div id="auth-section">
       <h2>Login Catatan Lembur</h2>
       <label for="email">Email</label>
-      <input type="email" id="email" placeholder="email@kamu.com">
+      <input class="plain" type="email" id="email" placeholder="email@kamu.com">
       <label for="password">Password</label>
-      <input type="password" id="password" placeholder="Password">
-      <button onclick="login()">Masuk</button>
+      <input class="plain" type="password" id="password" placeholder="Password">
+      <button class="btn-simpan" style="margin-top:16px;" onclick="login()">Masuk</button>
       <div id="auth-status" class="status error"></div>
     </div>
 
-    <!-- SECTION UTAMA -->
+    <!-- APLIKASI UTAMA -->
     <div id="app-section" class="hidden">
       <div class="header-row">
-        <h2>Catatan Lembur</h2>
-        <button class="secondary" onclick="logout()">Keluar</button>
+        <h2>Kalkulator Lembur</h2>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+      </div>
+
+      <label for="gaji">Gaji per bulan</label>
+      <div class="input-group">
+        <span class="input-prefix">Rp</span>
+        <input type="number" id="gaji" value="2500000" oninput="hitungLembur()">
+      </div>
+
+      <label for="jam">Jumlah jam lembur per hari</label>
+      <div class="input-group">
+        <input type="number" id="jam" step="0.5" min="0" value="1" oninput="hitungLembur()">
+        <span class="input-suffix">Jam</span>
       </div>
 
       <label for="tanggal">Tanggal</label>
-      <input type="date" id="tanggal">
+      <input class="plain" type="date" id="tanggal">
 
-      <label for="jam">Durasi Lembur (Jam)</label>
-      <input type="number" id="jam" step="0.5" min="0" placeholder="Contoh: 1 atau 2.5" oninput="updatePreview()">
+      <div class="btn-row">
+        <button type="button" class="btn-reset" onclick="resetForm()">Reset</button>
+        <button type="button" class="btn-hitung" onclick="hitungLembur()">Hitung</button>
+      </div>
 
-      <label for="keterangan">Keterangan (opsional)</label>
-      <input type="text" id="keterangan" placeholder="Contoh: Lembur kejar target">
+      <!-- Hasil Hitung -->
+      <div class="result-box">
+        <div class="title">Hasil hitung</div>
+        <div class="result-row">
+          <span>Gaji per bulan</span>
+          <span>:</span>
+          <span class="val" id="res-gaji">Rp0</span>
+        </div>
+        <div class="result-row">
+          <span>Pengali lembur</span>
+          <span>:</span>
+          <span class="val" id="res-pengali">0x</span>
+        </div>
+        <div class="result-row">
+          <span>Upah per jam</span>
+          <span>:</span>
+          <span class="val" id="res-upah-jam">Rp0</span>
+        </div>
+      </div>
 
-      <div id="preview">Estimasi: Rp 0</div>
-      <button id="btn-simpan" onclick="simpanLembur()">Simpan Lembur</button>
+      <!-- Total Upah Lembur Diterima -->
+      <div class="total-card">
+        <div class="total-card-top">
+          <strong>Total upah lembur diterima</strong>
+          <small>Pengali lembur x upah per jam</small>
+        </div>
+        <div class="total-card-bottom">
+          <span class="total-amount" id="res-total">Rp0</span>
+          <button type="button" class="btn-copy" title="Salin nominal" onclick="salinTotal()">📋</button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-simpan" class="btn-simpan" onclick="simpanLembur()">Simpan ke Riwayat</button>
       <div id="app-status" class="status"></div>
 
+      <!-- Rekap Bulanan -->
       <div class="summary">
         <div class="summary-box">
           <span>Total Jam Bulan Ini</span>
@@ -132,7 +306,7 @@
         </div>
         <div class="summary-box">
           <span>Total Rupiah Bulan Ini</span>
-          <strong id="total-rupiah">Rp 0</strong>
+          <strong id="total-rupiah">Rp0</strong>
         </div>
       </div>
 
@@ -142,19 +316,48 @@
   </div>
 
   <script>
-    // Ganti dengan kredensial proyek Supabase kamu
+    // === TEMPEL URL & ANON KEY SUPABASE KAMU DI SINI ===
     const SUPABASE_URL = 'https://acyfmlpkkuqkravsrdur.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjeWZtbHBra3Vxa3JhdnNyZHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMjExMDYsImV4cCI6MjExMzY5NzEwNn0.bOlYEpRKQv43u4pn76xxqU-UqRqOfHqvf-06r07UhPA';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const TARIF_PER_JAM = 22000;
+    let lastNominal = 0;
 
     document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
 
-    function updatePreview() {
+    function formatRp(angka) {
+      return 'Rp' + Math.round(angka).toLocaleString('id-ID');
+    }
+
+    function hitungLembur() {
+      const gaji = parseFloat(document.getElementById('gaji').value) || 0;
       const jam = parseFloat(document.getElementById('jam').value) || 0;
-      const total = Math.round(jam * TARIF_PER_JAM);
-      document.getElementById('preview').innerText = 'Estimasi: Rp ' + total.toLocaleString('id-ID');
+
+      // Rumus resmi PP No. 35 Tahun 2021 (hari kerja biasa)
+      const upahPerJam = Math.round(gaji / 173);
+      const pengali = jam <= 0 ? 0 : (jam <= 1 ? jam * 1.5 : 1.5 + (jam - 1) * 2);
+      const total = Math.ceil(pengali * upahPerJam);
+
+      lastNominal = total;
+
+      document.getElementById('res-gaji').innerText = formatRp(gaji);
+      document.getElementById('res-pengali').innerText = pengali + 'x';
+      document.getElementById('res-upah-jam').innerText = formatRp(upahPerJam);
+      document.getElementById('res-total').innerText = formatRp(total);
+    }
+
+    function resetForm() {
+      document.getElementById('jam').value = '';
+      hitungLembur();
+      document.getElementById('app-status').innerText = '';
+    }
+
+    function salinTotal() {
+      navigator.clipboard.writeText(lastNominal.toString());
+      const status = document.getElementById('app-status');
+      status.className = 'status success';
+      status.innerText = 'Nominal disalin: ' + formatRp(lastNominal);
+      setTimeout(() => { status.innerText = ''; }, 2000);
     }
 
     async function cekSesi() {
@@ -162,6 +365,7 @@
       if (session) {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('app-section').classList.remove('hidden');
+        hitungLembur();
         muatRiwayat();
       } else {
         document.getElementById('auth-section').classList.remove('hidden');
@@ -192,27 +396,25 @@
     async function simpanLembur() {
       const tanggal = document.getElementById('tanggal').value;
       const jam = parseFloat(document.getElementById('jam').value);
-      const keterangan = document.getElementById('keterangan').value.trim();
       const status = document.getElementById('app-status');
       const btn = document.getElementById('btn-simpan');
 
       status.className = 'status';
-      if (!tanggal || !jam || jam <= 0) {
+      if (!tanggal || !jam || jam <= 0 || lastNominal <= 0) {
         status.classList.add('error');
-        status.innerText = 'Masukkan tanggal dan jam yang valid.';
+        status.innerText = 'Masukkan gaji, tanggal, dan jam yang valid.';
         return;
       }
 
       btn.disabled = true;
-      const nominal = Math.round(jam * TARIF_PER_JAM);
       const { data: { user } } = await sb.auth.getUser();
 
       const { error } = await sb.from('lembur').insert([{
         user_id: user.id,
         tanggal,
         jam,
-        nominal,
-        keterangan: keterangan || null
+        nominal: lastNominal,
+        keterangan: `Gaji ${formatRp(document.getElementById('gaji').value)}`
       }]);
 
       btn.disabled = false;
@@ -223,10 +425,7 @@
       }
 
       status.classList.add('success');
-      status.innerText = `Tersimpan: ${jam} jam (Rp ${nominal.toLocaleString('id-ID')})`;
-      document.getElementById('jam').value = '';
-      document.getElementById('keterangan').value = '';
-      updatePreview();
+      status.innerText = `Tersimpan: ${jam} jam (${formatRp(lastNominal)})`;
       muatRiwayat();
     }
 
@@ -255,18 +454,18 @@
           totalRupiah += Number(row.nominal);
           return `
             <div class="list-item">
-              <div class="list-info">
-                <strong>${row.jam} jam — Rp ${Number(row.nominal).toLocaleString('id-ID')}</strong>
+              <div>
+                <strong>${row.jam} jam — ${formatRp(row.nominal)}</strong>
                 <small>${row.tanggal}${row.keterangan ? ' • ' + row.keterangan : ''}</small>
               </div>
-              <button class="danger" onclick="hapusLembur('${row.id}')">Hapus</button>
+              <button class="btn-danger" onclick="hapusLembur('${row.id}')">Hapus</button>
             </div>
           `;
         }).join('');
       }
 
       document.getElementById('total-jam').innerText = totalJam + ' jam';
-      document.getElementById('total-rupiah').innerText = 'Rp ' + totalRupiah.toLocaleString('id-ID');
+      document.getElementById('total-rupiah').innerText = formatRp(totalRupiah);
     }
 
     async function hapusLembur(id) {
