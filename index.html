@@ -417,6 +417,11 @@ async function daftar() {
   const email = document.getElementById('email').value;
   const password = document.getElementById('password').value;
   const status = document.getElementById('auth-status');
+  if (!email || !password) {
+  status.innerText = 'Isi Email dan Password terlebih dahulu.';
+  return;
+}
+
   status.innerText = 'Mendaftarkan...';
 
   const { error } = await sb.auth.signUp({ email, password });
