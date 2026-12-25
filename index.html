@@ -237,7 +237,9 @@
       <input class="plain" type="email" id="email" placeholder="email@kamu.com">
       <label for="password">Password</label>
       <input class="plain" type="password" id="password" placeholder="Password">
-      <button class="btn-simpan" style="margin-top:16px;" onclick="login()">Masuk</button>
+       <button class="btn-simpan" style="margin-top:16px;" onclick="login()">Masuk</button>
+      <!-- TEMPEL TOMBOL DAFTAR DI SINI -->
+      <button class="btn-simpan" style="margin-top:8px; background:#374151;" onclick="daftar()">Daftar Akun Baru</button>
       <div id="auth-status" class="status error"></div>
     </div>
 
@@ -411,6 +413,20 @@
       status.innerText = '';
       cekSesi();
     }
+async function daftar() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const status = document.getElementById('auth-status');
+  status.innerText = 'Mendaftarkan...';
+
+  const { error } = await sb.auth.signUp({ email, password });
+  if (error) {
+    status.innerText = error.message;
+    return;
+  }
+  status.style.color = '#065f46';
+  status.innerText = 'Berhasil daftar! Silakan klik Masuk.';
+}
 
     async function logout() {
       await sb.auth.signOut();
