@@ -477,9 +477,21 @@
         listEl.innerHTML = '<small style="color:#6b7280;">Belum ada catatan lembur bulan ini.</small>';
       } else {
         listEl.innerHTML = data.map(row => {
-          totalJam += Number(row.jam);
-          totalRupiah += Number(row.nominal);
-          return `
+  const isLibur = row.keterangan && row.keterangan.includes('Hari Libur');
+  const j = Number(row.jam);
+  let pengaliRow = 0;
+
+  if (!isLibur) {
+    pengaliRow = j <= 1 ? j * 1.5 : 1.5 + (j - 1) * 2;
+  } else {
+    if (j <= 8) pengaliRow = j * 2;
+    else if (j <= 9) pengaliRow = 16 + (j - 8) * 3;
+    else pengaliRow = 19 + (j - 9) * 4;
+  }
+
+  totalJam += pengaliRow;
+  totalRupiah += Number(row.nominal);
+  return `
             <div class="list-item">
               <div>
                 <strong>${row.jam} jam — ${formatRp(row.nominal)}</strong>
